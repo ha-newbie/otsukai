@@ -1,5 +1,15 @@
 # おつかい iOS 開発版
 
+## 画面プレビュー
+
+| URL入力 | 材料の確認 | 保存・再読込 |
+| --- | --- | --- |
+| ![入力](preview/entry.jpg) | ![確認](preview/review.jpg) | ![一覧](preview/saved.jpg) |
+
+アプリ同梱用のReact画面をモバイルChromiumで撮影しました。サンプルHTMLを実際の抽出コードで処理し、WebKitとの受け渡しだけをテストで再現しています。iOSの実行結果は含みません。
+
+## ビルド
+
 MacでNode.js 22、Xcode、XcodeGenを用意し、リポジトリ直下で以下を実行します。
 
 ```sh
