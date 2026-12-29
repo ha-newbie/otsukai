@@ -16,13 +16,14 @@ test('iOS同梱画面の材料確認と保存', async ({page, context}) => {
   await page.getByRole('navigation').getByText('レシピ').click();
   await page.getByText('レシピを取り込む →').click();
   await page.getByLabel('元レシピのURL').fill(url);
+  await page.screenshot({path:'entry.jpg',quality:85,scale:'css'});
   await page.getByText('アプリ内で開く').click();
   await expect(page.getByLabel('料理名',{exact:true})).toHaveValue('にんじんの炊き込みご飯');
-  await page.screenshot({path:'review.jpg',quality:80});
+  await page.screenshot({path:'review.jpg',quality:85,scale:'css'});
   await page.getByText('この内容で保存する').click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.reload();
   await page.getByRole('navigation').getByText('レシピ').click();
   await expect(page.getByRole('heading',{name:'にんじんの炊き込みご飯'})).toBeVisible();
-  await page.screenshot({path:'saved.jpg',quality:80});
+  await page.screenshot({path:'saved.jpg',quality:85,scale:'css'});
 });

@@ -19,12 +19,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: bash ios/prepare.sh
-      - run: npx playwright install chromium
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          npx playwright install chromium
       - run: |
           mv ios/web dist
           cp ios/browser.spec.ts tests/ios.spec.ts
           npx playwright test tests/ios.spec.ts
-          for name in review saved; do
+          for name in entry review saved; do
             echo "screen$name"
             base64 -w 4000 "$name.jpg"
             echo endscreen
@@ -34,8 +37,7 @@ jobs:
           name: web-preview
           path: "*.jpg"
   simulator:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
