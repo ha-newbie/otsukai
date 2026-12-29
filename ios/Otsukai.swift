@@ -51,6 +51,16 @@ final class ReaderBridge: NSObject, ObservableObject, WKScriptMessageHandlerWith
     private var pending: ((Any?, String?) -> Void)?
     private(set) lazy var app: WKWebView = {
         let config = WKWebViewConfiguration()
+        // A custom app scheme can lack secure-context randomUUID in WebKit.
+        let uuid = """
+        if (!crypto.randomUUID) crypto.randomUUID = () => {
+          const bytes = crypto.getRandomValues(new Uint8Array(16));
+          bytes[6] = (bytes[6] & 15) | 64;
+          bytes[8] = (bytes[8] & 63) | 128;
+          return [...bytes].map((v,i) => ([4,6,8,10].includes(i) ? '-' : '') + v.toString(16).padStart(2,'0')).join('');
+        }
+        """
+        config.userContentController.addUserScript(WKUserScript(source: uuid, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.setURLSchemeHandler(self, forURLScheme: "otsukai")
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "ingredients")
         let view = WKWebView(frame: .zero, configuration: config)

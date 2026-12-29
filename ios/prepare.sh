@@ -10,4 +10,4 @@ if (!code.endsWith('}\n\n')) throw Error('Check capture function')
 const js = ts.transpile(code,{target:ts.ScriptTarget.ES2020})
 fs.writeFileSync('ios/capture.js','JSON.stringify(('+js.trim()+')())')
 JS
-cp tests/fixtures/cookpad-ingredients.html ios/sample.html
+cp ios/sample-source.html ios/sample.html

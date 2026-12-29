@@ -11,3 +11,9 @@ for i in 1 2 3 4 5; do
   xcrun simctl io "$id" screenshot "screens/$i.png"
   sleep 3
 done
+for i in 1 2 4 5; do
+  sips -Z 690 -s format jpeg -s formatOptions 65 "screens/$i.png" --out "$i.jpg" >/dev/null
+  echo "screen$i"
+  base64 -i "$i.jpg" -b 4000
+  echo endscreen
+done
