@@ -1,0 +1,24 @@
+name: Otsukai
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Otsukai:
+    type: application
+    platform: iOS
+    sources:
+      - Otsukai.swift
+      - path: web
+        type: folder
+        buildPhase: resources
+      - capture.js
+      - demo.js
+      - sample.html
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.otsukai.local
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: おつかい
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

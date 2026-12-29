@@ -40,6 +40,9 @@ export function RecipeImport({ data, action, onClose, initialPageCapture, receiv
   const [draft, setDraft] = useState<RecipeInput | null>(initial.values[0]?.recipe ?? null);
   const fileInput = useRef<HTMLInputElement>(null);
   const context = { sourceUrl, source, defaultServings: data.settings[0]?.defaultServings ?? 2, ingredientsOnly };
+  const reader = location.protocol === 'otsukai:' && (window as Window & {
+    webkit?: { messageHandlers?: { ingredients?: { postMessage(url: string): Promise<string | null> } } }
+  }).webkit?.messageHandlers?.ingredients;
   const cookpadUrl = cookpadRecipeUrl(sourceUrl);
   const showCandidates = (values: ImportedRecipe[]) => {
     const adjusted = withCurrentCategories(values, data);
@@ -89,12 +92,22 @@ export function RecipeImport({ data, action, onClose, initialPageCapture, receiv
         <button aria-pressed={method === 'url'} onClick={() => setMethod('url')}>URL</button><button aria-pressed={method === 'page'} onClick={() => setMethod('page')}>ページ取込</button><button aria-pressed={method === 'ai'} onClick={() => setMethod('ai')}>本文・AI</button><button aria-pressed={method === 'structured'} onClick={() => setMethod('structured')}>HTML・JSON</button>
       </div>
       {method === 'url' && <section>
+        {reader && cookpadUrl ? <>
+          <p>クックパッドをアプリ内で開きます。材料欄を確認して取り込んでください。</p>
+          <button className="button primary full" onClick={() => void action(async () => {
+            let input: string | null;
+            try { input = await reader.postMessage(sourceUrl.trim()); }
+            catch { throw new AppError('IMP-4001'); }
+            if (input) showCandidates(parsePageCapture(input, context));
+          })}>アプリ内で開く</button>
+        </> : <>
         <h3>URLから読み込む</h3>{cookpadUrl ? <div className="import-notice"><p><strong>クックパッドはSafariの共有から自動取込できます</strong></p><p>元サイトはPWAからの直接読取を許可していません。共有操作で材料を抽出し、確認画面へ渡します。URL入力だけの自動取得には対応していません。</p><button className="button primary full" onClick={() => setMethod('page')}>Safariでの取込手順を開く</button></div> : <p className="help-text">この端末のブラウザから直接取得します。別サイトからの読取（CORS）を許可しているページに対応しています。取得できない場合は「ページ取込」「HTML・JSON」「本文・AI」を使います。</p>}
         <button className={`button ${cookpadUrl ? 'secondary' : 'primary'} full`} disabled={!sourceUrl.trim()} onClick={() => void action(async () => {
           const response = await fetchRecipeResponse(sourceUrl);
           loadStructured(response.content, 'URL応答のレシピ解析', { url: response.url, httpStatus: response.httpStatus, contentType: response.contentType });
         }, '内容を確認して保存してください')}>{cookpadUrl ? '直接取得を試す（診断用）' : 'URLから取得する'}</button>
         <p className="help-text">オンラインのhttpsページをCookieなしで取得します。通常の転送にもCORS制約内で対応します。元サイトへ通信します。GitHub Pages上でのサーバー取得は行いません。</p>
+        </>}
       </section>}
       {method === 'page' && <PageCaptureHelp context={context} pageUrl={cookpadUrl} action={action} onResult={showCandidates} />}
       {method === 'ai' && <section>

@@ -5,7 +5,7 @@ const handoffPrefix = '#otsukai-import=v1.';
 export type ReceivedPageHandoff = { payload: string; error?: never } | { error: AppError; payload?: never } | null;
 
 export function currentAppUrl(): string {
-  return new URL(import.meta.env.BASE_URL, window.location.origin).href;
+  return new URL(import.meta.env.BASE_URL, window.location.href).href;
 }
 
 /** Self-contained so the same encoder can run in the user's Safari shortcut. */
