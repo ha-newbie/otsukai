@@ -1,11 +1,40 @@
 name: iPhone preview
 on:
+  workflow_dispatch:
   push:
     branches: [ios/recipe-preview]
 permissions:
   contents: read
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: bash ios/prepare.sh
+      - run: npx playwright install chromium
+      - run: |
+          mv ios/web dist
+          cp ios/browser.spec.ts tests/ios.spec.ts
+          npx playwright test tests/ios.spec.ts
+          for name in review saved; do
+            echo "screen$name"
+            base64 -w 4000 "$name.jpg"
+            echo endscreen
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-preview
+          path: "*.jpg"
   simulator:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:

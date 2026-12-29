@@ -40,7 +40,7 @@ export function RecipeImport({ data, action, onClose, initialPageCapture, receiv
   const [draft, setDraft] = useState<RecipeInput | null>(initial.values[0]?.recipe ?? null);
   const fileInput = useRef<HTMLInputElement>(null);
   const context = { sourceUrl, source, defaultServings: data.settings[0]?.defaultServings ?? 2, ingredientsOnly };
-  const reader = location.protocol === 'otsukai:' && (window as Window & {
+  const reader = (window as Window & {
     webkit?: { messageHandlers?: { ingredients?: { postMessage(url: string): Promise<string | null> } } }
   }).webkit?.messageHandlers?.ingredients;
   const cookpadUrl = cookpadRecipeUrl(sourceUrl);
